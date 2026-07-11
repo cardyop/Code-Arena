@@ -1,7 +1,7 @@
 const Groq = require('groq-sdk')
 
 const groq = new Groq({
-    apiKey: process.env.GROQ_API_KEY,
+    apiKey:'REMOVED',
     dangerouslyAllowBrowser: true
 })
 
@@ -33,4 +33,3 @@ async function generateQuestion(level = 'beginner') {
         return null
     }
 }
-require('dotenv').config()
