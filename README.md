@@ -1,139 +1,320 @@
-CodeArena is a desktop coding learning platform built with Electron that combines a VS Code-style editor, AI-powered teaching, and competitive 1v1 coding battles — designed so every coder who uses it never forgets what they learn.
+# 🚀 CodeArena
 
-✨ Features
-🔐 GateKeeper
+**CodeArena** is a desktop coding platform built with **Electron** that combines a **VS Code-inspired editor**, **AI-powered learning**, and **competitive 1v1 coding battles** into one experience.
 
-The app won't open until you answer an AI-generated coding question correctly. Every session starts with your brain, not your mouse. Questions are generated fresh every time using Groq AI (Llama 3.1).
+Its goal is simple:
 
-🎓 Smart Assessment
+> **Help developers learn deeply, practice consistently, and never forget what they learn.**
 
-On first signup, the app asks 10 AI-generated MCQ questions that get progressively harder to detect your exact coding level. Beginner → Intermediate → Advanced → Expert.
+---
 
-🏠 Home Dashboard
+# ✨ Features
 
-Dashboard showing recent projects, quick actions and navigation to all features.
+## 🔐 GateKeeper
 
-💻 Code Editor
+Every coding session begins with a challenge.
 
-A VS Code-inspired editor with file explorer, output panel, language selector and project management.
+Before accessing the editor, users must answer an **AI-generated coding question** correctly. Questions are generated dynamically using **Groq AI (Llama 3.1)**, ensuring every session starts by engaging your problem-solving skills.
 
-⚔️ 1v1 PVP Battle System
+---
 
-Real-time coding battles with ELO ranking system. Win → gain ELO. Lose → lose ELO. Match history and stats saved locally.
+## 🧠 Smart Skill Assessment
 
-🏆 ELO Leaderboard
+On first signup, CodeArena evaluates your coding knowledge with **10 AI-generated multiple-choice questions**.
 
-Rank tiers from 🥉 Bronze → 🥈 Silver → 🥇 Gold → 💎 Diamond → 👑 Grandmaster.
+The assessment gradually increases in difficulty to accurately determine your skill level:
 
-🔐 Authentication
-Email/Password login and signup
-Google OAuth
-GitHub OAuth
-Remember me functionality
-🛠️ Tech Stack
-Layer	Technology
-Desktop UI	Electron + HTML/CSS/JS
-AI Questions	Groq API (Llama 3.1)
-Auth Backend	Express + Passport.js
-OAuth	Google + GitHub OAuth2
-Database	SQLite (better-sqlite3)
-Local Storage	localStorage via db.js
-Backend	Node.js + Express
-🗂️ Project Structure
+* 🟢 Beginner
+* 🔵 Intermediate
+* 🟣 Advanced
+* 🔴 Expert
+
+This allows the platform to personalize future learning and challenges.
+
+---
+
+## 🏠 Home Dashboard
+
+A clean dashboard providing quick access to:
+
+* Recent projects
+* Continue coding
+* Battle history
+* Quick actions
+* Navigation across the platform
+
+---
+
+## 💻 Code Editor
+
+A lightweight editor inspired by **Visual Studio Code**, featuring:
+
+* 📂 File Explorer
+* 📝 Multiple file support
+* ▶️ Output panel
+* 🌐 Language selector
+* 📁 Project management
+* 🎨 Familiar VS Code-style interface
+
+---
+
+## ⚔️ Real-Time 1v1 Coding Battles
+
+Compete against other programmers in head-to-head coding matches.
+
+Features include:
+
+* Real-time battles
+* ELO rating system
+* Match history
+* Performance statistics
+* Local player profiles
+
+Win matches to climb the leaderboard and prove your coding skills.
+
+---
+
+## 🏆 Competitive Ranking System
+
+Progress through competitive ranks:
+
+🥉 Bronze → 🥈 Silver → 🥇 Gold → 💎 Diamond → 👑 Grandmaster
+
+Every victory increases your ELO. Every defeat costs ELO, making each battle meaningful.
+
+---
+
+## 🤖 AI-Powered Learning
+
+CodeArena isn't just a code editor—it acts as your personal mentor.
+
+Future AI features include:
+
+* Socratic teaching
+* Personalized hints
+* Concept explanations
+* Adaptive coding exercises
+* AI-generated challenges
+
+---
+
+## 🔐 Authentication
+
+Secure authentication options include:
+
+* Email & Password
+* Google OAuth
+* GitHub OAuth
+* Remember Me functionality
+
+---
+
+# 🛠️ Tech Stack
+
+| Layer               | Technology                   |
+| ------------------- | ---------------------------- |
+| Desktop Application | Electron                     |
+| Frontend            | HTML, CSS, JavaScript        |
+| AI Engine           | Groq API (Llama 3.1)         |
+| Authentication      | Express.js + Passport.js     |
+| OAuth               | Google OAuth2, GitHub OAuth2 |
+| Database            | SQLite (better-sqlite3)      |
+| Backend             | Node.js + Express            |
+| Local Storage       | SQLite + localStorage        |
+| Future Compiler     | Python Integration           |
+
+---
+
+# 📂 Project Structure
+
+```text
 codearena/
-├── pages/          # HTML pages
-├── scripts/        # JavaScript files
-├── styles/         # CSS files
-├── backend/        # Express server + OAuth + SQLite
-├── index.js        # Electron main process
-└── package.json
-🗺️ Roadmap
- Auth page (Login/Signup + OAuth)
- GateKeeper with AI questions
- Smart Assessment (10 AI questions)
- Home dashboard
- Code Editor
- PVP Lobby + Battle UI
- ELO system
- SQLite database
- Python compiler integration
- AI Teaching System
- AI Socratic Mentor in editor
- Pop-up Challenges (15min/1hr)
- Real-time PVP backend (WebSockets)
- Monaco Editor integration
- Global ELO Leaderboard
-🚀 Getting Started
-bash
+│
+├── backend/          # Express server, OAuth, SQLite
+├── pages/            # HTML pages
+├── scripts/          # JavaScript modules
+├── styles/           # CSS files
+├── index.js          # Electron main process
+├── package.json
+└── README.md
+```
+
+---
+
+# 🗺️ Roadmap
+
+### ✅ Completed
+
+* Authentication System
+* Email Login / Signup
+* Google OAuth
+* GitHub OAuth
+* Remember Me
+* Home Dashboard
+* Code Editor UI
+
+### 🚧 In Progress
+
+* GateKeeper AI
+* Smart Skill Assessment
+* SQLite Integration
+* Python Compiler
+* Monaco Editor
+* AI Teaching System
+
+### 🔮 Planned
+
+* AI Socratic Mentor
+* Pop-up Coding Challenges
+* Real-Time Multiplayer (WebSockets)
+* Global ELO Leaderboard
+* Matchmaking
+* Friends System
+* Team Battles
+* Daily Coding Streaks
+* Achievement System
+* Community Profiles
+
+---
+
+# 🚀 Getting Started
+
+## 1. Clone the Repository
+
+```bash
 git clone https://github.com/cardyop/Code-Arena.git
 cd Code-Arena
+```
+
+---
+
+## 2. Install Dependencies
+
+```bash
 npm install
+
 cd backend
 npm install
 cd ..
+```
 
-Create backend/.env:
+---
 
+## 3. Configure Environment Variables
+
+Create:
+
+```text
+backend/.env
+```
+
+Add:
+
+```env
 GOOGLE_CLIENT_ID=your-google-client-id
 GOOGLE_CLIENT_SECRET=your-google-client-secret
+
 GITHUB_CLIENT_ID=your-github-client-id
 GITHUB_CLIENT_SECRET=your-github-client-secret
-SESSION_SECRET=codearena-secret-key
-JWT_SECRET=codearena-jwt-secret
+
+SESSION_SECRET=your-session-secret
+JWT_SECRET=your-jwt-secret
+
 PORT=3000
+```
 
-Create scripts/groq-ai.js:
+---
 
-javascript
-const Groq = require('groq-sdk')
+## 4. Configure Groq AI
 
-const groq = new Groq({
-    apiKey: 'your-groq-api-key',
-    dangerouslyAllowBrowser: true
-})
+Create:
 
-async function generateQuestion(level = 'beginner') {
-    try {
-        const response = await groq.chat.completions.create({
-            model: 'llama-3.1-8b-instant',
-            messages: [
-                {
-                    role: 'system',
-                    content: 'You are a coding quiz generator. Respond with valid JSON only.'
-                },
-                {
-                    role: 'user',
-                    content: `Generate a ${level} coding MCQ. Use this exact format: {"question":"question here","options":["A option","B option","C option","D option"],"correct":"A","difficulty":"${level}"}`
-                }
-            ],
-            max_tokens: 200,
-            temperature: 0.5
-        })
-        const text = response.choices[0].message.content.trim()
-        const cleaned = text.replace(/[\n\r]/g, ' ').trim()
-        return JSON.parse(cleaned)
-    } catch (err) {
-        console.log('Groq error:', err)
-        return null
-    }
-}
+```text
+scripts/groq-ai.js
+```
 
-Run the backend:
+Add your Groq API implementation with your API key.
 
-bash
+---
+
+## 5. Start the Backend
+
+```bash
 cd backend
 node server.js
+```
 
-Run the app:
+---
 
-bash
+## 6. Launch CodeArena
+
+```bash
 npx electron .
-⚠️ Important Notes
-scripts/groq-ai.js is not included in the repo — create it manually with your Groq API key
-backend/.env is not included — create it with your OAuth credentials
-Backend must be running for Google/GitHub login to work
-👨‍💻 Author
+```
 
-Built by @cardyop
+---
 
-CodeArena — Learn. Compete. Never Forget. 🏆
+# ⚠️ Important Notes
+
+* `backend/.env` is **not included** in this repository.
+* `scripts/groq-ai.js` is intentionally excluded because it contains your private Groq API key.
+* The Express backend must be running for authentication to function.
+* OAuth requires valid Google and GitHub developer credentials.
+* Never commit API keys or secrets to GitHub.
+
+---
+
+# 🎯 Vision
+
+Most coding platforms focus on **solving problems**.
+
+CodeArena focuses on **making sure you remember how to solve them.**
+
+By combining:
+
+* AI-powered learning
+* Active recall
+* Competitive coding
+* Spaced practice
+* Real-world coding
+
+CodeArena aims to become a platform where developers don't just practice—they build lasting knowledge.
+
+---
+
+# 🤝 Contributing
+
+Contributions, feature requests, and bug reports are welcome.
+
+If you'd like to improve CodeArena:
+
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Open a Pull Request
+
+---
+
+# 📄 License
+
+This project is licensed under the **MIT License**.
+
+---
+
+# 👨‍💻 Author
+
+Built with ❤️ by **@cardyop**
+
+---
+
+# ⭐ Support
+
+If you found this project interesting, consider giving it a **⭐ Star** on GitHub.
+
+It helps others discover the project and motivates future development.
+
+---
+
+# 💙 CodeArena
+
+**Learn. Compete. Remember.**
