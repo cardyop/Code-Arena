@@ -5,3 +5,4 @@ node_modules/
 scripts/groq-ai.js
 backend/.env
 release/
+backend/*.db
