@@ -1,59 +1,23 @@
-// Load stats from localStorage
-function loadStats() {
-    const history = db.getPvpHistory()
-    const elo = db.getElo()
-    const wins = db.getWins()
-    const losses = db.getLosses()
-    const bestTime = db.getBestTime()
-    const bestSpace = 'O(n)'
+$('startPvpBtn').onclick = () => { window.location.href = 'pvp.html?mode=online' }
+$('startBotBtn').onclick = () => { window.location.href = 'pvp.html?mode=bot' }
 
-    // ELO
-    document.getElementById('eloNumber').textContent = elo
-    document.getElementById('totalWins').textContent = wins
-    document.getElementById('totalLosses').textContent = losses
-    document.getElementById('winRate').textContent = 
-        wins + losses > 0 ? Math.round((wins / (wins + losses)) * 100) + '%' : '0%'
-
-    // Best stats
-    document.getElementById('bestTime').textContent = bestTime
-    document.getElementById('bestSpace').textContent = bestSpace
-
-    // Rank
-    let rank = '🥉 Bronze'
-    let progress = ((elo - 1000) / 500) * 100
-    if (elo >= 1500) { rank = '🥈 Silver'; progress = ((elo - 1500) / 500) * 100 }
-    if (elo >= 2000) { rank = '🥇 Gold'; progress = ((elo - 2000) / 500) * 100 }
-    if (elo >= 2500) { rank = '💎 Diamond'; progress = ((elo - 2500) / 500) * 100 }
-    if (elo >= 3000) { rank = '👑 Grandmaster'; progress = 100 }
-
-    document.getElementById('rankBadge').textContent = rank
-    document.getElementById('rankFill').style.width = Math.min(progress, 100) + '%'
-
-    // History
-    const historyList = document.getElementById('historyList')
-    if (history.length === 0) {
-        historyList.innerHTML = '<div class="empty-state">No matches yet. Start your first PVP!</div>'
-    } else {
-        historyList.innerHTML = history.map(h => `
-            <div class="history-item">
-                <span>⚔️ vs ${h.opponent}</span>
-                <span class="result-badge ${h.result}">${h.result.toUpperCase()}</span>
-                <span style="color:${h.result === 'win' ? '#22C55E' : '#EF4444'}">
-                    ${h.result === 'win' ? '+25' : '-20'} ELO
-                </span>
-            </div>
-        `).join('')
-    }
-}
-
-// Start PVP
-document.getElementById('startPvpBtn').addEventListener('click', () => {
-    window.location.href = '../pages/pvp.html'
+guard().then(async () => {
+    const s = await call('stats'), played = s.wins + s.losses
+    $('totalWins').textContent = s.wins; $('totalLosses').textContent = s.losses
+    $('winsLabel').textContent = s.wins === 1 ? 'win' : 'wins'; $('lossesLabel').textContent = s.losses === 1 ? 'loss' : 'losses'
+    // The line sits where your record puts it.
+    const share = played ? s.wins / played * 100 : 50
+    document.querySelector('.record .you').style.setProperty('--share', share); document.querySelector('.record .rival').style.setProperty('--share', 100 - share)
+    const i = rankOf(s.elo), next = RANKS[i + 1], from = i ? RANKS[i][1] : 1000
+    $('eloNumber').textContent = s.elo; $('rankBadge').textContent = RANKS[i][0]
+    $('rankTo').textContent = next ? `${next[1] - s.elo} points to ${next[0]}` : 'The top rank'
+    const part = next ? Math.max(4, Math.min(100, (s.elo - from) / (next[1] - from) * 100)) : 100
+    $('ladder').replaceChildren(...RANKS.map((r, n) => { const step = el('i', { title: r[0] }); step.style.setProperty('--fill', (n < i ? 100 : n === i ? part : 0) + '%'); return step }))
+    $('bestTime').textContent = s.bestSeconds === null ? 'None yet' : mmss(s.bestSeconds)
+    $('solvedCount').textContent = s.solved.length
+    if (s.history.length) $('historyList').replaceChildren(...s.history.map(h => el('div', {},
+        el('span', { className: 'tag ' + h.result, textContent: { win: 'Win', loss: 'Loss', draw: 'Draw' }[h.result] }),
+        el('span', { className: 'grow' }, el('b', { textContent: h.opponent }), ` on ${h.problem}`),
+        el('span', { className: 'num', textContent: (h.elo_change >= 0 ? '+' : '') + h.elo_change }))))
+    else $('historyList').append(el('p', { className: 'dim', textContent: 'No matches yet. Play the bot to warm up.' }))
 })
-
-// Back to home
-document.getElementById('backBtn').addEventListener('click', () => {
-    window.location.href = '../pages/home_page.html'
-})
-
-loadStats()

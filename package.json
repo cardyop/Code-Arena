@@ -1,21 +1,64 @@
 {
-  "name": "codearena-using-electrons",
+  "name": "codearena",
   "version": "1.0.0",
-  "description": "",
+  "description": "Learn to code by competing",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/core.test.js",
+    "start": "electron .",
+    "player2": "electron . --player2",
+    "server": "node core/match-server.js",
+    "prestart": "node setup-electron.js",
+    "preplayer2": "node setup-electron.js",
+    "test:app": "node setup-electron.js && electron test/app.e2e.js",
+    "demo": "node test/demo-accounts.js",
+    "set-key": "node set-key.js",
+    "dist": "node setup-electron.js && electron-builder --linux --publish never -c.electronDist=node_modules/electron/dist",
+    "dist:win": "electron-builder --win --publish never"
   },
   "keywords": [],
-  "author": "",
+  "author": "CodeArena",
   "license": "ISC",
   "dependencies": {
-    "codemirror": "^6.0.2",
-    "dotenv": "^17.4.2",
-    "groq-sdk": "^1.3.0",
-    "monaco-editor": "^0.53.0"
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "monaco-editor": "0.52.2",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
-    "electron": "^42.0.0"
+    "electron": "^42.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "app.codearena.desktop",
+    "productName": "CodeArena",
+    "directories": {
+      "output": "release"
+    },
+    "npmRebuild": false,
+    "files": [
+      "index.js",
+      "preload.js",
+      "icon.png",
+      "core/**",
+      "pages/*.html",
+      "scripts/*.js",
+      "styles/*.css",
+      "node_modules/monaco-editor/min/**",
+      "!node_modules/monaco-editor/{dev,esm,min-maps}/**",
+      "!**/.env*",
+      "!backend/**",
+      "!test/**"
+    ],
+    "linux": {
+      "target": "AppImage",
+      "category": "Education",
+      "icon": "icon.png"
+    },
+    "win": {
+      "target": "zip",
+      "icon": "icon.png"
+    }
   }
 }

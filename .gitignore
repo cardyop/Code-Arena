@@ -4,3 +4,4 @@ node_modules/
 .env
 scripts/groq-ai.js
 backend/.env
+release/

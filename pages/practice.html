@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self'">
+    <title>CodeArena - Practice</title>
+    <link rel="stylesheet" href="../styles/app.css">
+</head>
+<body class="shell">
+<nav id="rail" aria-label="Main"></nav>
+<main class="workspace">
+    <aside class="problem-list">
+        <p id="solvedText"></p>
+        <input type="search" id="problemSearch" placeholder="Find a problem" aria-label="Find a problem">
+        <div class="segments" id="levelFilter" role="group" aria-label="Difficulty"><button aria-pressed="true">All</button><button aria-pressed="false">Easy</button><button aria-pressed="false">Medium</button><button aria-pressed="false">Hard</button></div>
+        <div id="problemList"></div>
+    </aside>
+    <div class="solve">
+        <section class="problem">
+            <header><h2 id="problemTitle"></h2><span class="level" id="problemDifficulty"></span></header>
+            <p id="problemDesc"></p>
+            <div class="example"><code id="exInput"></code><code id="exOutput"></code></div>
+            <div class="row"><button class="btn" id="hintBtn">Give me a hint</button></div>
+            <div class="notes" id="hints" aria-live="polite"></div>
+        </section>
+        <section class="code">
+            <header>
+                <select id="langSelect" aria-label="Language">
+                    <option value="python">Python</option>
+                    <option value="javascript">JavaScript</option>
+                </select>
+                <span class="grow"></span>
+                <button class="btn" id="runBtn">Run example</button>
+                <button class="btn solid" id="submitBtn">Submit</button>
+            </header>
+            <div class="monaco" id="codeEditor"></div>
+            <div class="output" id="outputBox" aria-live="polite"></div>
+        </section>
+    </div>
+</main>
+<script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+<script src="../scripts/shared.js"></script>
+<script src="../scripts/practice.js"></script>
+</body>
+</html>

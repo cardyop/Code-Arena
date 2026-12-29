@@ -2,103 +2,53 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CodeArena - Login</title>
-    <link rel="stylesheet" href="../styles/auth.css">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self'">
+    <title>CodeArena - Log in</title>
+    <link rel="stylesheet" href="../styles/app.css">
 </head>
-<body>
-
-<div class="app">
-
-    <!-- LEFT SIDE -->
-    <div class="left-side">
-        <div class="brand">
-            <span class="brand-icon">🚀</span>
-            <span class="brand-name">CodeArena</span>
+<body class="">
+<main class="auth">
+    <section class="auth-form">
+        <div class="brand"><i class="mark"></i>CodeArena</div>
+        <div>
+            <h1>Get better at code by playing for it</h1>
+            <p class="lead">Practise real problems, then race someone to solve one.</p>
         </div>
-        <h1 class="tagline">Learn. Compete.<br>Never Forget.</h1>
-        <p class="sub-tagline">Join thousands of coders leveling up every day</p>
-        <div class="features">
-            <div class="feature-item">🔐 GateKeeper keeps you accountable</div>
-            <div class="feature-item">⚔️ 1v1 battles to sharpen your skills</div>
-            <div class="feature-item">🤖 AI mentor that never gives away answers</div>
-            <div class="feature-item">🏆 ELO ranking to track your growth</div>
+        <div class="tabs" role="tablist">
+            <button class="active" id="loginTab" role="tab">Log in</button>
+            <button id="signupTab" role="tab">Create account</button>
         </div>
-    </div>
-
-    <!-- RIGHT SIDE -->
-    <div class="right-side">
-        <div class="auth-card">
-
-            <!-- TABS -->
-            <div class="tabs">
-                <div class="tab active" id="loginTab">Login</div>
-                <div class="tab" id="signupTab">Sign Up</div>
-            </div>
-
-            <!-- LOGIN FORM -->
-            <div class="form" id="loginForm">
-                <div class="input-group">
-                    <label>Email</label>
-                    <input type="email" placeholder="Enter your email" id="loginEmail"/>
-                </div>
-                <div class="input-group">
-                    <label>Password</label>
-                    <input type="password" placeholder="Enter your password" id="loginPassword"/>
-                </div>
-                <div class="remember-row">
-                    <label class="remember-label">
-                        <input type="checkbox" id="rememberMe"/>
-                        <span>Remember me</span>
-                    </label>
-                    <a href="#" class="forgot-link">Forgot password?</a>
-                </div>
-                <button class="auth-btn primary" id="loginBtn">Login →</button>
-            </div>
-
-            <!-- SIGNUP FORM -->
-            <div class="form hidden" id="signupForm">
-                <div class="input-group">
-                    <label>Username</label>
-                    <input type="text" placeholder="Choose a username" id="signupUsername"/>
-                </div>
-                <div class="input-group">
-                    <label>Email</label>
-                    <input type="email" placeholder="Enter your email" id="signupEmail"/>
-                </div>
-                <div class="input-group">
-                    <label>Password</label>
-                    <input type="password" placeholder="Create a password" id="signupPassword"/>
-                </div>
-                <button class="auth-btn primary" id="signupBtn">Create Account →</button>
-            </div>
-
-            <!-- DIVIDER -->
-            <div class="divider">
-                <span>or continue with</span>
-            </div>
-
-            <!-- SOCIAL BUTTONS -->
-            <div class="social-buttons">
-                <button class="social-btn" id="googleBtn">
-                    <span>🌐</span> Google
-                </button>
-                <button class="social-btn" id="githubBtn">
-                    <span>🐙</span> GitHub
-                </button>
-                <button class="social-btn" id="gmailBtn">
-                    <span>📧</span> Gmail
-                </button>
-            </div>
-
-        <!-- FEEDBACK -->
-            <div class="feedback" id="feedback"></div>
-
+        <div class="fields" id="loginForm">
+            <label>Email <input type="email" id="loginEmail" autocomplete="username"></label>
+            <label>Password <input type="password" id="loginPassword" autocomplete="current-password"></label>
+            <label class="check"><input type="checkbox" id="rememberMe"> Keep me logged in on this computer</label>
+            <button class="btn solid" id="loginBtn">Log in</button>
+            <button class="link" id="forgotBtn">Forgot your password?</button>
         </div>
-    </div>
-
-</div>
-
+        <div class="fields hidden" id="resetForm">
+            <label>Email <input type="email" id="resetEmail"></label>
+            <label>Recovery code <input type="text" id="resetCode" spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+            <label>New password <input type="password" id="resetPassword" autocomplete="new-password" placeholder="At least 8 characters"></label>
+            <button class="btn solid" id="resetBtn">Set new password</button>
+        </div>
+        <div class="fields hidden" id="signupForm">
+            <label>Username <input type="text" id="signupUsername" maxlength="30"></label>
+            <label>Email <input type="email" id="signupEmail" autocomplete="username"></label>
+            <label>Password <input type="password" id="signupPassword" autocomplete="new-password" placeholder="At least 8 characters"></label>
+            <button class="btn solid" id="signupBtn">Create account</button>
+        </div>
+        <div class="feedback" id="feedback" role="status"></div>
+    </section>
+    <section class="auth-court" aria-hidden="true">
+        <div class="duel"><header>You<span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></header><pre>def solution(s):
+    return s[::-1]</pre></div>
+        <div class="duel rival"><header>Rival<span class="pips"><i class="on"></i><i></i><i></i><i></i></span></header><pre>def solution(s):
+    out = ""
+    for c in s:
+        out += c</pre></div>
+    </section>
+</main>
+<script src="../scripts/shared.js"></script>
 <script src="../scripts/auth.js"></script>
 </body>
 </html>

@@ -1,125 +1,79 @@
-let timerInterval = null
-let timeLeft = 1800 // 30 minutes in seconds
-let matchHistory = []
+const mode = new URLSearchParams(location.search).get('mode') === 'bot' ? 'bot' : 'online'
+let editor, me, problem, deadline, ticker, busy = false, language = 'python'
+const drafts = {}
+const show = id => ['matchmakingScreen', 'battleScreen', 'resultScreen'].forEach(s => $(s).classList.toggle('hidden', s !== id))
+// The line between the two sides moves towards whoever is behind.
+let score = { you: 0, rival: 0 }
+const moveLine = () => $('scoreboard').style.setProperty('--mid', 50 + (score.you - score.rival) * 22 + '%')
+const tick = () => { $('timer').textContent = mmss(Math.max(0, (deadline - Date.now()) / 1000)) }
 
-// SCREEN SWITCHING
-function showScreen(screenId) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'))
-    document.getElementById(screenId).classList.remove('hidden')
+async function start() {
+    clearInterval(ticker)
+    $('findingTitle').textContent = mode === 'bot' ? 'The bot is warming up' : 'Looking for a player'
+    $('findingText').textContent = mode === 'bot' ? 'It plays at about your usual speed. Pass every test before it does.' : 'We look for someone near your rating first, then search wider the longer you wait.'
+    show('matchmakingScreen')
+    me = await guard()
+    await call('startMatch', mode)
 }
-
-// TIMER
-function startTimer() {
-    timerInterval = setInterval(() => {
-        timeLeft--
-        const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0')
-        const secs = (timeLeft % 60).toString().padStart(2, '0')
-        document.getElementById('timer').textContent = `${mins}:${secs}`
-
-        if (timeLeft <= 0) {
-            clearInterval(timerInterval)
-            showResult(false)
-        }
-    }, 1000)
+async function begin(e) {
+    problem = e.problem
+    for (const k in drafts) delete drafts[k]
+    deadline = Date.now() + e.seconds * 1000; tick(); ticker = setInterval(tick, 500)
+    $('yourName').textContent = me.username; $('yourElo').textContent = me.elo; $('yourStatus').textContent = 'Coding'
+    $('opponentName').textContent = e.opponent.name; $('opponentElo').textContent = e.opponent.elo; $('opponentStatus').textContent = 'Coding'
+    score = { you: 0, rival: 0 }; moveLine()
+    $('problemTitle').textContent = problem.title; $('problemDesc').textContent = problem.desc; $('problemDifficulty').textContent = $('problemDifficulty').dataset.d = problem.difficulty
+    $('exInput').textContent = 'Input: ' + problem.example.input; $('exOutput').textContent = 'Output: ' + problem.example.output
+    $('outputBox').textContent = 'Run example tries your code once. Submit checks every test. The first to pass them all wins.'
+    show('battleScreen')
+    editor ??= await makeEditor($('codeEditor'), '', language)
+    monaco.editor.setModelLanguage(editor.getModel(), language)
+    editor.setValue(problem.starter[language]); editor.focus()
+    document.body.dataset.ready = '1'
 }
+$('langSelect').onchange = () => {
+    drafts[language] = editor.getValue(); language = $('langSelect').value
+    monaco.editor.setModelLanguage(editor.getModel(), language)
+    editor.setValue(drafts[language] ?? problem.starter[language])
+}
+async function check(submit) {
+    if (busy) return
+    busy = true; $('runBtn').disabled = $('submitBtn').disabled = true
+    $('outputBox').textContent = 'Running...'
+    try {
+        const r = await call('matchRun', { code: editor.getValue(), language, submit })
+        showReport($('outputBox'), r)
+        if (submit) { $('yourStatus').textContent = `${r.passed}/${r.total} tests`; score.you = r.passed / r.total; moveLine() }
+    } catch (e) { $('outputBox').textContent = e.message }
+    busy = false; $('runBtn').disabled = $('submitBtn').disabled = false
+}
+$('runBtn').onclick = () => check(false)
+$('submitBtn').onclick = () => check(true)
 
-// MATCHMAKING → BATTLE
-setTimeout(() => {
-    document.getElementById('opponentName').textContent = 'CoderX'
-    showScreen('battleScreen')
-    startTimer()
-}, 3000) // simulates finding opponent after 3 seconds
-
-// CANCEL MATCHMAKING
-document.getElementById('cancelBtn').addEventListener('click', () => {
-    window.location.href = '../pages/pvp_lobby.html'
-})
-
-// LEAVE MATCH
-document.getElementById('leaveBtn').addEventListener('click', () => {
-    clearInterval(timerInterval)
-    window.location.href = '../pages/pvp_lobby.html'
-})
-
-// SUBMIT CODE
-document.getElementById('submitBtn').addEventListener('click', () => {
-    clearInterval(timerInterval)
-    showResult(true)
-})
-
-// SHOW RESULT
-function showResult(won) {
-    showScreen('resultScreen')
-    
-    const opponent = document.getElementById('opponentName').textContent
-    const timeUsed = 1800 - timeLeft
-    const mins = Math.floor(timeUsed / 60).toString().padStart(2, '0')
-    const secs = (timeUsed % 60).toString().padStart(2, '0')
-    const timeTaken = `${mins}:${secs}`
-
-    const speedScore = Math.floor(Math.random() * 40 + 60)
-    const complexityScore = Math.floor(Math.random() * 40 + 60)
-    const qualityScore = Math.floor(Math.random() * 40 + 60)
-
-    if (won) {
-        document.getElementById('resultIcon').textContent = '🏆'
-        document.getElementById('resultTitle').textContent = 'You Won!'
-        document.getElementById('eloChange').textContent = '+25 ELO'
-        document.getElementById('eloChange').style.color = '#22C55E'
-    } else {
-        document.getElementById('resultIcon').textContent = '💀'
-        document.getElementById('resultTitle').textContent = 'You Lost!'
-        document.getElementById('eloChange').textContent = '-20 ELO'
-        document.getElementById('eloChange').style.color = '#EF4444'
+window.arena.onMatch(e => {
+    if (e.type === 'found') begin(e)
+    if (e.type === 'opponent') { $('opponentStatus').textContent = `${e.passed}/${e.total} tests`; score.rival = e.total ? Math.min(1, e.passed / e.total) : 0; moveLine() }
+    if (e.type === 'error') { clearInterval(ticker); $('findingTitle').textContent = 'Match stopped'; $('findingText').textContent = e.message; show('matchmakingScreen') }
+    if (e.type === 'result') {
+        clearInterval(ticker); document.querySelector('.modal-overlay')?.remove()
+        $('resultTitle').textContent = e.result === 'win' ? (e.reason === 'left' ? 'Your opponent left. You win.' : 'You win') : e.result === 'loss' ? 'You lose' : 'Draw'
+        $('resultNote').textContent = `${problem.title}, against ${$('opponentName').textContent}.` + (e.reason === 'time' ? ' Time ran out.' : '')
+        $('eloChange').textContent = `${e.eloChange >= 0 ? '+' : ''}${e.eloChange} rating`; $('eloChange').classList.toggle('down', e.eloChange < 0)
+        // The winner takes most of the court.
+        const share = { win: 82, draw: 50, loss: 18 }[e.result], [mine, theirs] = $('resultCourt').children
+        mine.style.setProperty('--share', 50); theirs.style.setProperty('--share', 50)
+        setTimeout(() => { mine.style.setProperty('--share', share); theirs.style.setProperty('--share', 100 - share) }, 60)
+        $('speedScore').textContent = mmss(e.seconds); $('complexityScore').textContent = `${e.passed}/${e.total}`
+        $('qualityScore').textContent = e.ms === null ? 'Not run' : e.ms + ' ms'
+        show('resultScreen')
+        const code = editor?.getValue() ?? ''
+        if (code.trim() && code !== problem.starter[language]) showReview($('review'), { id: problem.id, code, language, passed: e.passed === e.total })
+        else $('review').replaceChildren(el('p', { className: 'dim', textContent: 'You had not written any code yet. Try this problem in Practice.' }))
     }
-
-    document.getElementById('speedScore').textContent = speedScore
-    document.getElementById('complexityScore').textContent = complexityScore
-    document.getElementById('qualityScore').textContent = qualityScore
-
- // Save match
-    db.savePvpMatch({
-    opponent: opponent,
-    result: won ? 'win' : 'loss',
-    time: timeTaken,
-    speed: speedScore,
-    complexity: complexityScore,
-    quality: qualityScore,
-    date: new Date().toLocaleDateString()
 })
-
-// Update ELO
-    let elo = db.getElo()
-    elo = won ? elo + 25 : elo - 20
-      db.setElo(elo)
-
-// Update wins/losses
-   if (won) db.addWin()
-   else db.addLoss()
-
-// Update best time
-if (won && (db.getBestTime() === '--:--' || timeTaken < db.getBestTime())) {
-    db.setBestTime(timeTaken)
-}
-}
-
-// PLAY AGAIN
-document.getElementById('playAgainBtn').addEventListener('click', () => {
-    timeLeft = 1800
-    showScreen('matchmakingScreen')
-    setTimeout(() => {
-        showScreen('battleScreen')
-        startTimer()
-    }, 3000)
-})
-
-// BACK TO LOBBY
-document.getElementById('homeBtn').addEventListener('click', () => {
-    window.location.href = '../pages/pvp_lobby.html'
-})
-
-// RUN CODE (simulated)
-document.getElementById('runBtn').addEventListener('click', () => {
-    document.getElementById('outputBox').innerHTML = 
-        '<span style="color:#22C55E">✅ Code ran successfully!</span>'
-})
+const leave = async () => { await call('leaveMatch'); go('pvp_lobby') }
+$('cancelBtn').onclick = leave
+$('homeBtn').onclick = leave
+$('leaveBtn').onclick = () => popup({ title: 'Leave the match?', text: 'Leaving counts as a loss.', ok: 'Leave', onOk: leave })
+$('playAgainBtn').onclick = start
+start()

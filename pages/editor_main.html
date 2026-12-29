@@ -1,140 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self'">
     <title>CodeArena - Editor</title>
-    <link rel="stylesheet" href="../styles/editor_main.css">
-    <script src="../scripts/db.js"></script>
+    <link rel="stylesheet" href="../styles/app.css">
+    <link rel="stylesheet" href="../styles/editor.css">
 </head>
-<body>
-
-<div class="app">
-
-    <!-- TOP BAR -->
-<div class="top-bar">
-    <div class="top-actions">
-        <button class="run-btn" id="runBtn">▶ Run</button>
-    </div>
-</div>
-
-    <!-- MAIN AREA -->
-    <div class="main-container">
-
-        <!-- LEFT ICON BAR -->
-        <div class="icon-bar">
-            <div class="icon-btn active" id="iconFiles" title="Files">📁</div>
-            <div class="icon-btn" id="iconSearch" title="Search">🔍</div>
-            <div class="icon-btn" id="iconExtensions" title="Extensions">🧩</div>
-            <div class="spacer"></div>
-            <div class="icon-btn" id="iconSave" title="Save">💾</div>
-        </div>
-
-        <!-- LEFT PANEL -->
-        <div class="left-panel" id="leftPanel">
-
-            <!-- FILES -->
-            <div class="panel-section" id="filesPanel">
-                <div class="panel-header">
-                    <span>EXPLORER</span>
-                    <span class="panel-close" id="closePanel">✕</span>
-                </div>
-                <div class="file-tree" id="fileTree">
-                    <div class="folder">
-                        <span class="folder-name">📂 <span id="projectName">Project</span></span>
-                        <div class="folder-contents" id="folderContents">
-                            <div class="file active">📄 main.py</div>
-                        </div>
-                    </div>
-                </div>
-                <button class="new-file-btn" id="newFileBtn">+ New File</button>
+<body class="ide-page" data-theme="court">
+<header class="touchline">
+    <button class="word" id="backBtn" title="Back to CodeArena home"><i class="mark"></i>Home</button>
+    <b id="projectName"></b>
+    <nav class="drawers" aria-label="Side drawer">
+        <button class="word" id="iconFiles" title="Ctrl+Shift+E">Files</button>
+        <button class="word" id="iconSearch" title="Ctrl+Shift+F">Search</button>
+        <button class="word" id="iconGit" title="Ctrl+Shift+G">Changes<span class="count hidden" id="gitCount"></span></button>
+        <button class="word" id="iconOutline" title="Ctrl+Shift+O">Outline</button>
+    </nav>
+    <button id="commandCenter" title="Ctrl+P">Find a file or action</button>
+    <button class="word" id="menuBtn" title="F1 lists every action">Menu</button>
+</header>
+<main class="ide">
+    <aside class="drawer" id="leftPanel">
+        <section id="filesPanel">
+            <div class="drawer-head"><button class="btn" id="newFileBtn" title="Ctrl+N">New file</button><button class="btn" id="newFolderBtn">New folder</button></div>
+            <div id="folderContents"></div>
+        </section>
+        <section class="hidden" id="searchPanel">
+            <input type="search" id="searchInput" placeholder="Find in every file" aria-label="Find in every file">
+            <div class="ticks"><label><input type="checkbox" id="optCase"> Match capitals</label><label><input type="checkbox" id="optWord"> Whole words</label><label><input type="checkbox" id="optRegex"> Pattern</label></div>
+            <div class="pair"><input type="text" id="replaceInput" placeholder="Replace with" aria-label="Replace with"><button class="btn" id="replaceBtn">Replace all</button></div>
+            <p class="dim" id="searchNote"></p>
+            <div id="searchResults"></div>
+        </section>
+        <section class="hidden" id="gitPanel"></section>
+        <section class="hidden" id="outlinePanel"><div id="outlineList"></div></section>
+    </aside>
+    <div class="sash side-sash" id="sideSash"></div>
+    <div class="field" id="field">
+        <section class="half yours">
+            <div class="strip"><div class="jerseys" id="tabs" role="tablist"></div></div>
+            <div class="editor-area" id="editorArea">
+                <div class="monaco" id="codeEditor"></div>
+                <div class="monaco second hidden" id="codeEditor2"></div>
+                <div class="compare hidden" id="compare"><header><b id="compareName"></b><span>Before on the left, now on the right</span><button class="btn" id="compareClose">Close</button></header><div class="monaco" id="compareEditor"></div></div>
+                <div class="welcome hidden" id="welcome"></div>
             </div>
-
-            <!-- SEARCH -->
-            <div class="panel-section hidden" id="searchPanel">
-                <div class="panel-header">
-                    <span>SEARCH</span>
-                    <span class="panel-close" id="closeSearch">✕</span>
-                </div>
-                <input type="text" class="search-input" placeholder="Search in files..." id="searchInput"/>
-                <div class="search-results" id="searchResults"></div>
+            <footer class="facts">
+                <span id="tabName"></span>
+                <button id="statusCursor" title="Go to line (Ctrl+G)"></button>
+                <button id="statusProblems" title="Show errors (Ctrl+Shift+M)">Errors <span id="errorCount">0</span>, warnings <span id="warningCount">0</span></button>
+                <button id="statusBranch" class="hidden" title="Switch branch"></button>
+                <span id="statusLang"></span>
+            </footer>
+        </section>
+        <div class="line sash" id="panelSash"><button id="runBtn" title="Run (F5 or Ctrl+Enter)">Run</button></div>
+        <section class="half answer" id="bottomPanel">
+            <div class="strip answer-tabs" role="tablist">
+                <button class="active" data-tab="output">Output</button>
+                <button data-tab="terminal">Terminal</button>
+                <button data-tab="input">Input</button>
+                <button data-tab="problems">Errors<span class="count hidden" id="problemCount"></span></button>
+                <button data-tab="debug">Debug</button>
+                <button data-tab="mentor" id="iconMentor">Mentor</button>
             </div>
-
-            <!-- EXTENSIONS -->
-            <div class="panel-section hidden" id="extensionsPanel">
-                <div class="panel-header">
-                    <span>EXTENSIONS</span>
-                    <span class="panel-close" id="closeExtensions">✕</span>
-                </div>
-                <div class="extension-item">🐍 Python Support</div>
-                <div class="extension-item">🌐 JavaScript Support</div>
-                <div class="extension-item">⚡ C++ Support</div>
+            <div class="pane" id="outputContent">Press Run to see what your program prints.</div>
+            <div class="pane hidden" id="terminalContent">
+                <div id="terminalLog" aria-live="polite"></div>
+                <label class="prompt"><span id="terminalPrompt"></span><input id="terminalInput" spellcheck="false" autocomplete="off" aria-label="Terminal command"></label>
             </div>
-
-        </div>
-
-        <!-- EDITOR + OUTPUT -->
-        <!-- EDITOR + OUTPUT -->
-<div class="editor-container">
-
-    <!-- FILE TAB -->
-    <div class="file-tabs-bar">
-        <div class="file-tab active" id="currentTab">
-            <span>📄</span>
-            <span id="tabName">main.py</span>
-            <span class="tab-dot">●</span>
-        </div>
-    </div>
-
-    <!-- CODE EDITOR -->
-    <div class="code-area">
-    <div class="line-numbers" id="lineNumbers">
-        <div>1</div>
-    </div>
-    <textarea 
-        class="code-editor" 
-        id="codeEditor" 
-        spellcheck="false"
-        placeholder="Write your code here..."
-    ># Welcome to CodeArena
-# Write your code here
-
-def greet(name):
-    return f'Hello, {name}!'
-
-print(greet('CodeArena'))</textarea>
-</div>
-
-            <!-- OUTPUT PANEL -->
-            <div class="output-panel">
-                <div class="output-tabs">
-                    <span class="output-tab active" data-tab="output">📟 OUTPUT</span>
-                    <span class="output-tab" data-tab="terminal">> TERMINAL</span>
-                    <span class="output-tab" data-tab="problems">⚡ PROBLEMS</span>
+            <textarea class="pane hidden" id="inputContent" placeholder="Anything your program reads with input() when you press Run, one line each." aria-label="Program input"></textarea>
+            <div class="pane hidden" id="problemsContent"></div>
+            <div class="pane hidden" id="debugContent">
+                <div class="debug-keys">
+                    <button class="btn" id="dbgGo" title="F6">Start</button><button class="btn" id="dbgOver" title="F10">Next line</button><button class="btn" id="dbgInto" title="F11">Step in</button><button class="btn" id="dbgOut" title="Shift+F11">Step out</button><button class="btn" id="dbgStop" title="Shift+F5">Stop</button>
                 </div>
-                <div class="output-content" id="outputContent">
-                    <div class="output-text">Ready to run code...</div>
-                </div>
+                <p id="dbgState"></p>
+                <div id="dbgVars"></div>
+                <div id="dbgStack"></div>
+                <div id="dbgAsk" class="hidden"><input id="dbgInput" spellcheck="false" placeholder="Check a value, such as len(items)" aria-label="Check a value"><div id="dbgAnswers"></div></div>
+                <pre id="dbgOut_"></pre>
             </div>
-
-        </div>
-
+            <div class="pane mentor hidden" id="mentorContent">
+                <div class="chat" id="chat" aria-live="polite"></div>
+                <div class="chat-row"><textarea id="chatInput" rows="3" placeholder="Why does my loop stop early?" aria-label="Ask the mentor"></textarea><button class="btn" id="chatSend">Ask</button></div>
+            </div>
+            <footer class="facts"><button id="clearPanel">Clear</button><button id="closePanel" title="Ctrl+J">Hide this side</button></footer>
+        </section>
     </div>
-
-    <!-- STATUS BAR -->
-    <div class="status-bar">
-        <div class="status-left">
-            <span id="statusLang">🐍 Python</span>
-            <span id="statusProject">📁 Project</span>
-        </div>
-        <div class="status-right">
-            <span id="statusCursor">Ln 1, Col 1</span>
-            <span>UTF-8</span>
-        </div>
-    </div>
-
-</div>
+</main>
+<div id="toasts" role="status"></div>
+<script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+<script src="../scripts/shared.js"></script>
 <script src="../scripts/editor_main.js"></script>
+<script src="../scripts/editor_tools.js"></script>
 </body>
 </html>

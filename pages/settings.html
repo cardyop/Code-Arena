@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self'">
+    <title>CodeArena - Settings</title>
+    <link rel="stylesheet" href="../styles/app.css">
+</head>
+<body class="shell">
+<nav id="rail" aria-label="Main"></nav>
+<main class="page narrow">
+    <h1>Settings</h1>
+    <div class="feedback" id="feedback" role="status"></div>
+    <div class="settings-list">
+        <section><h2>Appearance</h2><div><div class="segments" id="themePick" role="group" aria-label="Appearance"><button data-theme="system">Match my computer</button><button data-theme="light">Light</button><button data-theme="dark">Dark</button></div></div></section>
+        <section><h2>Account</h2><div><p id="account"></p><div class="row"><button class="btn" id="retakeBtn">Retake the skill test</button><button class="btn" id="logoutBtn">Log out</button></div></div></section>
+        <section><h2>Password</h2><div class="fields"><label>Current password <input type="password" id="oldPassword" autocomplete="current-password"></label><label>New password <input type="password" id="newPassword" autocomplete="new-password" placeholder="At least 8 characters"></label><button class="btn" id="savePassword">Change password</button></div></section>
+        <section><h2>Recovery code</h2><div><p>Lets you set a new password if you forget yours. Making a new code cancels the old one.</p><button class="btn" id="recoveryBtn">Make a new code</button></div></section>
+        <section><h2>Match server</h2><div class="fields"><label>Address <input type="text" id="serverUrl" spellcheck="false"></label><p>You are matched with players who use the same address.</p><button class="btn" id="saveServer">Save address</button></div></section>
+        <section><h2>Your data</h2><div><p>Your account, results and code are kept on this computer. When you ask the mentor, take an AI hint or get a review, your code and message are sent to Groq to write the reply. Your email and password are never sent.</p><div class="row"><button class="btn" id="exportBtn">Save a copy of my data</button><button class="btn danger" id="deleteBtn">Delete my account</button></div></div></section>
+        <section><h2>About</h2><div><p id="about"></p></div></section>
+    </div>
+</main>
+<script src="../scripts/shared.js"></script>
+<script src="../scripts/settings.js"></script>
+</body>
+</html>
