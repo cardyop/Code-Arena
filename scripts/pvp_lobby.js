@@ -18,6 +18,6 @@ guard().then(async () => {
     if (s.history.length) $('historyList').replaceChildren(...s.history.map(h => el('div', {},
         el('span', { className: 'tag ' + h.result, textContent: { win: 'Win', loss: 'Loss', draw: 'Draw' }[h.result] }),
         el('span', { className: 'grow' }, el('b', { textContent: h.opponent }), ` on ${h.problem}`),
-        el('span', { className: 'num', textContent: (h.elo_change >= 0 ? '+' : '') + h.elo_change }))))
+        el('span', { className: 'num', textContent: h.is_bot && !h.elo_change ? 'Unrated' : (h.elo_change >= 0 ? '+' : '') + h.elo_change }))))
     else $('historyList').append(el('p', { className: 'dim', textContent: 'No matches yet. Play the bot to warm up.' }))
 })

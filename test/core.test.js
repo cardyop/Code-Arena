@@ -167,8 +167,32 @@ test('two real players: first to solve wins; leaving loses; bot wins on time; no
     await Promise.all([c.wait('found'), d.wait('found')]); c.leave()
     assert.equal((await d.wait('result')).result, 'win'); assert.equal(s.stats(c.user.id).losses, 1)
     assert.equal(s.stats(d.user.id).bestSeconds, null); assert.equal(typeof s.stats(a.user.id).bestSeconds, 'number')
-    const bot = player(s, 'eve', { mode: 'bot', botDelay: 0.1 }); assert.equal((await bot.wait('result')).result, 'loss')
+    const bot = player(s, 'eve', { mode: 'bot', botDelay: 0.1 }), br = await bot.wait('result'); assert.equal(br.result, 'loss'); assert.equal(br.eloChange, 0); assert.equal(s.user(bot.user.id).elo, 1200)
     srv.close()
     const lost = player(s, 'fay', { mode: 'online', server: 'ws://127.0.0.1:1' }); assert.match((await lost.wait('error')).message, /reach/)
+})
+test('lost connection: a player can come back, and staying offline is a loss', { timeout: 20000 }, async () => {
+    const s = openStore(':memory:'), srv = await startMatchServer({ port: 0, grace: 1.5 }), server = `ws://127.0.0.1:${srv.port}`
+    const pair = async (x, y) => { const p = [x, y].map(n => player(s, n, { mode: 'online', server, grace: 1.5 })); await Promise.all(p.map(m => m.wait('found'))); return p }
+    const solve = m => m.run(solutions[m.problem.id], 'python', true)
+    // Comes back in time, and a solution finished while offline still counts.
+    const [a, b] = await pair('ann', 'bob')
+    a.ws.terminate(); await a.wait('reconnecting'); await b.wait('away'); await solve(a)
+    assert.equal((await a.wait('result')).result, 'win'); await a.wait('reconnected'); assert.equal((await b.wait('result')).result, 'loss')
+    // Never comes back: a loss for them and a win for the other player.
+    const nowhere = 'ws://192.0.2.1:9'
+    const [c, d] = await pair('cat', 'dan')
+    c.server = nowhere; c.ws.terminate()
+    const [rc, rd] = await Promise.all([c.wait('result'), d.wait('result')])
+    assert.deepEqual([rc.result, rc.reason, rd.result, rd.reason], ['loss', 'lost', 'win', 'lost'])
+    assert.equal(s.user(c.user.id).elo, 1184); assert.equal(s.user(d.user.id).elo, 1216)
+    // The other player solves it during the gap, so the result is waiting on return.
+    const [e, f] = await pair('eve', 'fay')
+    e.server = nowhere; e.ws.terminate(); await f.wait('away'); await solve(f); assert.equal((await f.wait('result')).result, 'win')
+    clearTimeout(e.retry); e.server = server; e.connect()
+    assert.deepEqual([(await e.wait('result')).result, (await e.wait('result')).reason], ['loss', 'solved'])
+    // The server itself stopping is nobody's loss.
+    const [g, h] = await pair('gus', 'hal'); srv.close()
+    for (const m of [g, h]) { assert.match((await m.wait('error')).message, /not counted/); assert.equal(s.user(m.user.id).elo, 1200) }
 })
 })

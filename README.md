@@ -6,7 +6,7 @@ A desktop app for learning to code by competing. Two players get the same proble
 
 - **GateKeeper**: answer a coding question to get in. AI writes a new one each time, checks its own answer, and never repeats a question to the same player. Topics you miss come back until you know them.
 - **Skill test**: ten questions that set your starting level.
-- **Battle**: 1v1 against another player or a practice bot, with ELO ratings from Bronze to Grandmaster.
+- **Battle**: 1v1 against another player, with ELO ratings from Bronze to Grandmaster, or an unrated match against a practice bot. A player who loses connection has 30 seconds to come back before it counts as a loss.
 - **Practice**: 40 problems in Python or JavaScript, with hints based on your own code and a review when you solve one.
 - **Editor**: your code on one side, the program's answer on the other. Python, JavaScript and C++, with a step-by-step debugger (Python and JavaScript), terminal, Git changes and history, split view, search and replace in every file, live error checks, outline, snippets, three colour themes and an AI mentor that guides you without handing over the answer.
 - **Progress**: a daily streak, an activity calendar, your rating over time and problems solved by difficulty.

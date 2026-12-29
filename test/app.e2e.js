@@ -144,15 +144,23 @@ app.whenReady().then(async () => {
             await click('leaveBtn'); await js(`document.querySelector('.modal-buttons button:last-child').click()`); await at('pvp_lobby'); await wait(`$('totalLosses').textContent === '1'`, 'loss')
         })
         await step('online match: opponent progress and win by them leaving', async () => {
-            const srv = await startMatchServer({ port: 0 })
-            await js(`await call('saveServer', 'ws://127.0.0.1:${srv.port}')`)
+            const srv = await startMatchServer({ port: 0 }), net = require('node:net'), links = new Set()
+            // The app connects through this, so the test can cut its connection.
+            const cable = net.createServer(c => { const u = net.connect(srv.port, '127.0.0.1'); links.add(c); for (const x of [c, u]) x.on('error', () => {}); c.on('close', () => u.destroy()); u.on('close', () => c.destroy()); c.pipe(u); u.pipe(c) })
+            await new Promise(ok => cable.listen(0, '127.0.0.1', ok))
+            await js(`await call('saveServer', 'ws://127.0.0.1:${cable.address().port}')`)
             await click('startPvpBtn'); await at('pvp')
-            const ws = new WebSocket(`ws://127.0.0.1:${srv.port}`)
+            let ws = new WebSocket(`ws://127.0.0.1:${srv.port}`), token
+            ws.on('message', raw => { token = JSON.parse(raw).token || token })
             ws.on('open', () => ws.send(JSON.stringify({ type: 'join', name: 'Rival', elo: 1250, level: 'beginner' })))
             await wait(`document.body.dataset.ready && $('opponentName').textContent === 'Rival'`, 'found')
             ws.send(JSON.stringify({ type: 'progress', passed: 2, total: 4 })); await wait(`$('opponentStatus').textContent.includes('2/4')`, 'progress'); await shot('12-line-moves')
-            aiOn(); await js(`editor.setValue('def solution(*a): return 1')`); ws.close(); await wait(`$('resultTitle').textContent.includes('You win') && $('review').textContent.includes('inner loop')`, 'win'); aiOff(); await shot('8-result')
-            await click('homeBtn'); await at('pvp_lobby'); await wait(`$('totalWins').textContent === '1'`, 'win saved'); await shot('9-lobby'); srv.close()
+            links.forEach(c => c.destroy()); await wait(`$('yourStatus').textContent === 'Reconnecting' && $('outputBox').textContent.includes('counts as a loss')`, 'reconnecting'); await shot('13-reconnecting')
+            await wait(`$('yourStatus').textContent === 'Coding' && $('outputBox').textContent.includes('connected again')`, 'reconnected')
+            ws.close(); await wait(`$('opponentStatus').textContent === 'Reconnecting'`, 'rival away')
+            ws = new WebSocket(`ws://127.0.0.1:${srv.port}`); ws.on('open', () => ws.send(JSON.stringify({ type: 'resume', token }))); await wait(`$('opponentStatus').textContent.includes('2/4')`, 'rival back')
+            aiOn(); await js(`editor.setValue('def solution(*a): return 1')`); ws.send(JSON.stringify({ type: 'leave' })); await wait(`$('resultTitle').textContent.includes('You win') && $('review').textContent.includes('inner loop')`, 'win'); aiOff(); await shot('8-result')
+            await click('homeBtn'); await at('pvp_lobby'); await wait(`$('totalWins').textContent === '1'`, 'win saved'); await shot('9-lobby'); srv.close(); cable.close()
         })
         await step('small window: nothing is cut off', async () => {
             win.setContentSize(800, 600)
